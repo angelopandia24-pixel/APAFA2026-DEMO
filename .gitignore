@@ -6,3 +6,9 @@
 .DS_Store
 uploads/
 *.log
+.neon
+node_modules/
+.env.local
+
+.env.local
+.env
