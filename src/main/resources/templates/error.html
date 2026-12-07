@@ -1,0 +1,29 @@
+﻿<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Error · APAFA')}"></head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary"><div class="app-wrapper"><div class="app-wrapper">
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4 text-center">
+          <span class="badge text-bg-danger fs-6 mb-3" th:text="${status ?: 500}">500</span>
+          <h2 class="fw-bold mb-2" th:if="${status == 403}">Acceso denegado (403)</h2>
+          <h2 class="fw-bold mb-2" th:if="${status == 404}">Página no encontrada (404)</h2>
+          <h2 class="fw-bold mb-2" th:if="${status != 403 and status != 404}">Error interno del servidor</h2>
+          <p class="text-muted mb-4" th:text="${status == 403 ? 'No cuentas con permisos suficientes para acceder a este módulo.' : (status == 404 ? 'La ruta solicitada no existe o fue movida.' : 'Ocurrió un inconveniente inesperado al procesar tu solicitud.')}">
+            Ocurrió un error inesperado.
+          </p>
+          <div class="d-flex justify-content-center gap-2">
+            <a class="btn btn-primary" th:href="@{/dashboard}">Ir al Panel</a>
+            <a class="btn btn-outline-secondary" th:href="@{/}">Inicio</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
+
+

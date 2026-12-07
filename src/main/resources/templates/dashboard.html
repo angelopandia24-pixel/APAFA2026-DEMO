@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Panel de gestión · APAFA')}"></head>
+<body class="layout-fixed sidebar-expand-lg">
+<div class="app-wrapper">
+  <th:block th:replace="~{fragments :: nav}"></th:block>
+
+  <main class="app-main">
+    <div class="app-content pt-3">
+      <div class="container-fluid">
+        <div th:replace="~{fragments :: alerts}"></div>
+
+        <!-- FILA 1: Hero Banner Degradado + Tarjeta Blanca con 3 Anillos Circulares (como referencia) -->
+        <div class="row g-3 mb-4">
+          <div class="col-12 col-xl-7">
+            <div class="rounded-4 p-4 text-white shadow-sm h-100 d-flex flex-column justify-content-between"
+                 style="background: linear-gradient(125deg, #4f46e5 0%, #3b82f6 52%, #22d3ee 100%);">
+              <div>
+                <span class="badge bg-white bg-opacity-25 text-white rounded-pill px-3 py-1 mb-2">
+                  I.E. 9 DE DICIEMBRE · AYACUCHO
+                </span>
+                <h2 class="fw-bold mb-2">Sistema Integral APAFA</h2>
+                <p class="text-white text-opacity-90 mb-3" style="max-width:520px;">
+                  Gestiona ingresos, egresos con comprobante digital, programa PAE, necesidades institucionales y rendición transparente en tiempo real.
+                </p>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <a th:href="@{/finanzas/ingresos/nuevo}" class="btn btn-dark rounded-pill px-4 fw-semibold shadow-sm"
+                   sec:authorize="hasAuthority('PERM_FINANZAS_REGISTRAR')">
+                  <i class="bi bi-plus-circle me-1"></i> Nuevo Ingreso
+                </a>
+                <a th:href="@{/finanzas}" class="btn btn-light rounded-pill px-4 fw-semibold text-primary shadow-sm"
+                   sec:authorize="hasAuthority('PERM_FINANZAS_CONSULTAR')">
+                  <i class="bi bi-file-earmark-bar-graph me-1"></i> Ver Rendición
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-xl-5">
+            <div class="panel h-100 mb-0 d-flex flex-column justify-content-between">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <div>
+                  <h6 class="fw-bold mb-0 text-dark">Indicadores de Gestión</h6>
+                  <small class="text-muted">Resumen operativo de la asociación</small>
+                </div>
+                <a th:href="@{/finanzas/exportar.pdf}" class="btn btn-sm btn-light rounded-pill text-primary fw-semibold"
+                   sec:authorize="hasAuthority('PERM_FINANZAS_CONSULTAR')">
+                  <i class="bi bi-download me-1"></i> Reporte PDF
+                </a>
+              </div>
+              <div class="row g-2 text-center my-auto">
+                <div class="col-4">
+                  <div class="p-2 rounded-3 bg-light">
+                    <div class="ring-stat mx-auto mb-1" style="--p:75; --c:#3b82f6;"><span>75%</span></div>
+                    <div class="fw-bold small text-dark" th:text="${usuarios}">1</div>
+                    <small class="text-muted d-block" style="font-size:0.72rem;">Asociados</small>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="p-2 rounded-3 bg-light">
+                    <div class="ring-stat mx-auto mb-1" style="--p:62; --c:#06b6d4;"><span>62%</span></div>
+                    <div class="fw-bold small text-dark" th:text="${necesidades}">0</div>
+                    <small class="text-muted d-block" style="font-size:0.72rem;">Necesidades</small>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="p-2 rounded-3 bg-light">
+                    <div class="ring-stat mx-auto mb-1" style="--p:85; --c:#6366f1;"><span>85%</span></div>
+                    <div class="fw-bold small text-dark" th:text="${publicaciones}">0</div>
+                    <small class="text-muted d-block" style="font-size:0.72rem;">Avisos</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FILA 2: 3 Tarjetas KPI Degradadas Azul / Celeste / Turquesa con anillo circular (como referencia) -->
+        <div class="row g-3 mb-4" th:if="${puedeConsultarFinanzas}">
+          <div class="col-12 col-md-4">
+            <div class="rounded-4 p-3 text-white shadow-sm d-flex align-items-center justify-content-between"
+                 style="background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);">
+              <div class="d-flex align-items-center gap-3">
+                <div class="ring-stat ring-white" style="--p:78; --c:#ffffff;">
+                  <i class="bi bi-arrow-down-left-circle fs-5"></i>
+                </div>
+                <div>
+                  <div class="small text-white-50 fw-semibold">Total Ingresos</div>
+                  <h3 class="fw-bold mb-0" th:text="'S/ ' + ${ingresos}">S/ 0.00</h3>
+                  <small class="text-white-50">Acumulado vigente</small>
+                </div>
+              </div>
+              <span class="badge bg-white bg-opacity-25 rounded-pill">+ Activo</span>
+            </div>
+          </div>
+
+          <div class="col-12 col-md-4">
+            <div class="rounded-4 p-3 text-white shadow-sm d-flex align-items-center justify-content-between"
+                 style="background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%);">
+              <div class="d-flex align-items-center gap-3">
+                <div class="ring-stat ring-white" style="--p:45; --c:#ffffff;">
+                  <i class="bi bi-arrow-up-right-circle fs-5"></i>
+                </div>
+                <div>
+                  <div class="small text-white-50 fw-semibold">Total Egresos</div>
+                  <h3 class="fw-bold mb-0" th:text="'S/ ' + ${egresos}">S/ 0.00</h3>
+                  <small class="text-white-50">Gastos sustentados</small>
+                </div>
+              </div>
+              <span class="badge bg-white bg-opacity-25 rounded-pill">Controlado</span>
+            </div>
+          </div>
+
+          <div class="col-12 col-md-4">
+            <div class="rounded-4 p-3 text-white shadow-sm d-flex align-items-center justify-content-between"
+                 style="background: linear-gradient(135deg, #06b6d4 0%, #14b8a6 100%);">
+              <div class="d-flex align-items-center gap-3">
+                <div class="ring-stat ring-white" style="--p:90; --c:#ffffff;">
+                  <i class="bi bi-wallet2 fs-5"></i>
+                </div>
+                <div>
+                  <div class="small text-white-50 fw-semibold">Saldo Neto Disponible</div>
+                  <h3 class="fw-bold mb-0" th:text="'S/ ' + ${saldo}">S/ 0.00</h3>
+                  <small class="text-white-50">Caja neta APAFA</small>
+                </div>
+              </div>
+              <span class="badge bg-white bg-opacity-25 rounded-pill">En línea</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- FILA 3: Gráfico Analítico de Flujo + Distribución + Movimientos Recientes -->
+        <div class="row g-3 mb-4">
+          <div class="col-12 col-lg-8">
+            <div class="panel h-100 mb-0">
+              <div class="panel-head">
+                <div>
+                  <h2>Analítica Financiera y Ejecución</h2>
+                  <small class="text-muted">Evolución comparativa de ingresos y egresos registrados</small>
+                </div>
+                <div class="d-flex gap-2">
+                  <a th:href="@{/finanzas/egresos/nuevo}" class="button small" sec:authorize="hasAuthority('PERM_FINANZAS_REGISTRAR')">+ Egreso</a>
+                  <a th:href="@{/finanzas}" class="button primary small" sec:authorize="hasAuthority('PERM_FINANZAS_CONSULTAR')">Ver todo</a>
+                </div>
+              </div>
+              <div style="height: 230px;">
+                <canvas id="financeAreaChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-lg-4">
+            <div class="panel h-100 mb-0">
+              <div class="panel-head">
+                <div>
+                  <h2>Distribución de Caja</h2>
+                  <small class="text-muted">Proporción Ingresos vs Egresos</small>
+                </div>
+              </div>
+              <div style="height: 230px;" class="d-flex align-items-center justify-content-center">
+                <canvas id="financeDonutChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FILA 4: Tabla de Movimientos Recientes + Accesos Rápidos -->
+        <div class="row g-3">
+          <div class="col-12 col-lg-7">
+            <div class="panel h-100 mb-0">
+              <div class="panel-head">
+                <div>
+                  <h2>Movimientos recientes</h2>
+                  <small class="text-muted">Últimas operaciones respaldadas con comprobante</small>
+                </div>
+                <a th:href="@{/finanzas}" class="button small" sec:authorize="hasAuthority('PERM_FINANZAS_CONSULTAR')">Historial →</a>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Fecha</th><th>Concepto</th><th>Monto</th><th>Estado</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr th:each="t : ${movimientos}">
+                      <td th:text="${t.fecha}">2026-12-07</td>
+                      <td th:text="${t.concepto}">Concepto</td>
+                      <td class="fw-bold text-primary" th:text="'S/ ' + ${t.monto}">S/ 0.00</td>
+                      <td><span class="badge" th:text="${t.estado}">REGISTRADO</span></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(movimientos)}">
+                      <td colspan="4" class="empty">Aún no hay movimientos registrados. Usa "+ Nuevo Ingreso" para comenzar.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-lg-5">
+            <div class="panel h-100 mb-0">
+              <div class="panel-head">
+                <div>
+                  <h2>Módulos de gestión rápida</h2>
+                  <small class="text-muted">Accesos directos habilitados</small>
+                </div>
+              </div>
+              <div class="row g-2">
+                <div class="col-6" sec:authorize="hasAuthority('PERM_NECESIDADES_CONSULTAR')">
+                  <a th:href="@{/necesidades}" class="d-block p-3 rounded-3 border text-decoration-none bg-light h-100">
+                    <i class="bi bi-list-check fs-4 text-primary d-block mb-1"></i>
+                    <strong class="text-dark d-block small">Necesidades</strong>
+                    <small class="text-muted" style="font-size:0.75rem;">Catálogo I.E.</small>
+                  </a>
+                </div>
+                <div class="col-6" sec:authorize="hasAuthority('PERM_HISTORIAL_CONSULTAR')">
+                  <a th:href="@{/historial}" class="d-block p-3 rounded-3 border text-decoration-none bg-light h-100">
+                    <i class="bi bi-clock-history fs-4 text-info d-block mb-1"></i>
+                    <strong class="text-dark d-block small">Historial</strong>
+                    <small class="text-muted" style="font-size:0.75rem;">Directivas</small>
+                  </a>
+                </div>
+                <div class="col-6" sec:authorize="hasAuthority('PERM_PAE_GESTIONAR')">
+                  <a th:href="@{/finanzas/pae}" class="d-block p-3 rounded-3 border text-decoration-none bg-light h-100">
+                    <i class="bi bi-cup-hot fs-4 text-warning d-block mb-1"></i>
+                    <strong class="text-dark d-block small">Programa PAE</strong>
+                    <small class="text-muted" style="font-size:0.75rem;">Comedor escolar</small>
+                  </a>
+                </div>
+                <div class="col-6" sec:authorize="hasAuthority('PERM_AUDITORIA_CONSULTAR')">
+                  <a th:href="@{/auditoria}" class="d-block p-3 rounded-3 border text-decoration-none bg-light h-100">
+                    <i class="bi bi-shield-check fs-4 text-success d-block mb-1"></i>
+                    <strong class="text-dark d-block small">Auditoría</strong>
+                    <small class="text-muted" style="font-size:0.75rem;">Trazabilidad</small>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer th:replace="~{fragments :: footer}"></footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+  (function () {
+    const ingVal = Number([[${ingresos}]]) || 0;
+    const egrVal = Number([[${egresos}]]) || 0;
+    const salVal = Number([[${saldo}]]) || 0;
+
+    const areaCtx = document.getElementById('financeAreaChart');
+    if (areaCtx) {
+      new Chart(areaCtx, {
+        type: 'line',
+        data: {
+          labels: ['Inicio', 'Aportes', 'PAE / Eventos', 'Gastos', 'Cierre Actual'],
+          datasets: [{
+            label: 'Flujo acumulado (S/)',
+            data: [0, ingVal * 0.45, ingVal, Math.max(0, ingVal - egrVal * 0.5), salVal],
+            borderColor: '#3b82f6',
+            backgroundColor: 'rgba(59, 130, 246, 0.16)',
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: '#2563eb',
+            pointRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    const donutCtx = document.getElementById('financeDonutChart');
+    if (donutCtx) {
+      const hasData = (ingVal + egrVal) > 0;
+      new Chart(donutCtx, {
+        type: 'doughnut',
+        data: {
+          labels: hasData ? ['Ingresos (S/)', 'Egresos (S/)'] : ['Sin movimientos aún'],
+          datasets: [{
+            data: hasData ? [ingVal, egrVal] : [1],
+            backgroundColor: hasData ? ['#3b82f6', '#06b6d4'] : ['#e2e8f0'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '70%',
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+    }
+  })();
+</script>
+</body>
+</html>

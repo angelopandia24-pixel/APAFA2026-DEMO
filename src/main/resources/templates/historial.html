@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Historial dirigencial · APAFA')}"></head>
+<body class="layout-fixed sidebar-expand-lg">
+<div class="app-wrapper">
+  <th:block th:replace="~{fragments :: nav}"></th:block>
+  <main class="app-main">
+    <div class="app-content">
+      <div class="container-fluid">
+        <header class="page-head">
+          <div>
+            <p class="eyebrow">CONTINUIDAD INSTITUCIONAL</p>
+            <h1>Historial dirigencial</h1>
+            <p class="muted">Periodos, directivas y trayectoria consultable de la APAFA.</p>
+          </div>
+        </header>
+        <div th:replace="~{fragments :: alerts}"></div>
+        <section class="content-grid">
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Periodos de gestión</h2>
+                <small class="text-muted">Las fechas no pueden superponerse.</small>
+              </div>
+            </div>
+            <div class="d-flex flex-column gap-2 mb-3">
+              <div class="p-3 border rounded-3 bg-light d-flex justify-content-between align-items-center" th:each="p : ${periodos}">
+                <div>
+                  <span class="badge mb-1" th:text="${p.estado}">ACTIVO</span>
+                  <h6 class="fw-bold mb-0" th:text="${p.fechaInicio + ' — ' + p.fechaFin}">2026</h6>
+                </div>
+                <i class="bi bi-calendar-check fs-4 text-primary"></i>
+              </div>
+              <p class="empty" th:if="${#lists.isEmpty(periodos)}">No hay periodos registrados.</p>
+            </div>
+            <form sec:authorize="hasAuthority('PERM_HISTORIAL_GESTIONAR')" th:action="@{/historial/periodos}" th:object="${periodForm}" method="post">
+              <h6 class="fw-bold text-primary">Nuevo periodo</h6>
+              <div class="form-grid">
+                <label>Inicio<input th:field="*{fechaInicio}" type="date" required></label>
+                <label>Fin<input th:field="*{fechaFin}" type="date" required></label>
+                <div class="form-actions"><button class="button primary" type="submit">Registrar periodo</button></div>
+              </div>
+            </form>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Integrantes de directiva</h2>
+                <small class="text-muted">Cargo y periodo de servicio.</small>
+              </div>
+            </div>
+            <div class="table-wrap mb-3">
+              <table>
+                <thead><tr><th>Integrante</th><th>Cargo</th><th>Periodo</th><th>Asunción</th><th>Estado</th></tr></thead>
+                <tbody>
+                  <tr th:each="i : ${miembros}">
+                    <td th:text="${i.usuario.nombres + ' ' + i.usuario.apellidos}">Directivo</td>
+                    <td th:text="${i.cargo}">PRESIDENTE</td>
+                    <td th:text="${i.periodo.fechaInicio + ' — ' + i.periodo.fechaFin}">2026</td>
+                    <td th:text="${i.fechaAsuncion}">2026-01-01</td>
+                    <td><span class="badge" th:text="${i.estadoCargo}">TITULAR</span></td>
+                  </tr>
+                  <tr th:if="${#lists.isEmpty(miembros)}"><td colspan="5" class="empty">Aún no hay directivos asignados.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <form sec:authorize="hasAuthority('PERM_HISTORIAL_GESTIONAR')" th:action="@{/historial/integrantes}" th:object="${memberForm}" method="post">
+              <h6 class="fw-bold text-primary">Asignar integrante</h6>
+              <div class="form-grid">
+                <label>Periodo
+                  <select th:field="*{periodoId}" required>
+                    <option value="">Selecciona</option>
+                    <option th:each="p : ${periodos}" th:value="${p.id}" th:text="${p.fechaInicio + ' — ' + p.fechaFin}"></option>
+                  </select>
+                </label>
+                <label>Usuario
+                  <select th:field="*{usuarioId}" required>
+                    <option value="">Selecciona</option>
+                    <option th:each="u : ${usuarios}" th:value="${u.id}" th:text="${u.nombres + ' ' + u.apellidos}"></option>
+                  </select>
+                </label>
+                <label>Cargo
+                  <select th:field="*{cargo}">
+                    <option>PRESIDENTE</option>
+                    <option>SECRETARIO</option>
+                    <option>TESORERO</option>
+                    <option>FISCAL</option>
+                    <option>VOCAL</option>
+                  </select>
+                </label>
+                <label>Fecha de asunción<input th:field="*{fechaAsuncion}" type="date" required></label>
+                <div class="form-actions"><button class="button primary" type="submit">Asignar cargo</button></div>
+              </div>
+            </form>
+          </article>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer th:replace="~{fragments :: footer}"></footer>
+</div>
+</body>
+</html>

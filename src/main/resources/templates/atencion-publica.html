@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Atención al Estudiante y Docente · APAFA')}"></head>
+<body class="sky-afternoon">
+<div class="apafa-sky-canvas" aria-hidden="true">
+  <div class="apafa-orb"></div>
+  <div class="apafa-cloud c1"></div>
+  <div class="apafa-cloud c2"></div>
+</div>
+
+<div class="container py-4 position-relative" style="z-index:1; max-width: 1120px;">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <a th:href="@{/login}" class="button"><i class="bi bi-arrow-left"></i> Volver al Portal y Acceso</a>
+    <span class="badge bg-white text-primary px-3 py-2 rounded-pill shadow-sm">
+      <i class="bi bi-headset me-1"></i> MESA DE ATENCIÓN · ESTUDIANTES, DOCENTES Y PADRES
+    </span>
+  </div>
+
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">DESPACHO INSTITUCIONAL APAFA · I.E. 9 DE DICIEMBRE</p>
+      <h1>Atención al Estudiante y Docente</h1>
+      <p class="muted">Envía tu solicitud adjuntando una foto o documento corroborante de tu situación para revisión del encargado.</p>
+    </div>
+  </header>
+
+  <div th:replace="~{fragments :: alerts}"></div>
+
+  <div class="row g-4">
+    <!-- Columna Izquierda: Registro de Despacho -->
+    <div class="col-12 col-lg-7">
+      <form class="panel form-grid" th:action="@{/atencion/publica}" method="post" enctype="multipart/form-data">
+        <h2><i class="bi bi-send-check text-primary me-2"></i>Registrar nuevo despacho</h2>
+
+        <label>Soy
+          <select name="tipoSolicitante" required>
+            <option value="ESTUDIANTE">Estudiante</option>
+            <option value="DOCENTE">Docente</option>
+            <option value="PADRE">Padre de familia / Apoderado</option>
+          </select>
+        </label>
+
+        <label>DNI
+          <input name="dni" maxlength="12" placeholder="Ej. 71234567" required>
+        </label>
+
+        <label class="span-2">Nombres y Apellidos completos
+          <input name="nombresCompletos" placeholder="Ingresa tus nombres y apellidos" required>
+        </label>
+
+        <label>Grado / Sección o Área Docente
+          <input name="gradoArea" placeholder="Ej. 4° B / Área Matemática">
+        </label>
+
+        <label>Teléfono / Celular de contacto
+          <input name="telefonoContacto" placeholder="Ej. 966123456">
+        </label>
+
+        <label class="span-2">Asunto del despacho
+          <input name="asunto" placeholder="Ej. Solicitud de apoyo educativo / Constancia / Situación estudiantil" required>
+        </label>
+
+        <label class="span-2">Descripción detallada de la situación
+          <textarea name="descripcion" rows="4" placeholder="Explica brevemente el motivo de tu solicitud..." required></textarea>
+        </label>
+
+        <div class="span-2" style="grid-column: 1 / -1; width: 100%;">
+          <div style="font-weight: 700; font-size: 0.88rem; color: #1e293b; margin-bottom: 0.65rem;">
+            Corroborantes de situación (Fotos, PDF, Word, Excel, PPT, ZIP/RAR · máx. 100 MB en total)
+          </div>
+          
+          <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: stretch; width: 100%;">
+            <!-- Zona izquierda: Botón de carga estilizado -->
+            <div style="flex: 1 1 230px; max-width: 280px; padding: 1.15rem; border-radius: 1rem; border: 2px dashed #cbd5e1; background: rgba(248, 250, 252, 0.85); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+              <button type="button" onclick="document.getElementById('inputCorroborantes').click();"
+                      style="display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; background: linear-gradient(135deg, #1d4ed8, #2563eb); color: #ffffff; border: none; border-radius: 999px; padding: 0.6rem 1.25rem; font-weight: 700; font-size: 0.85rem; white-space: nowrap; cursor: pointer; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); margin-bottom: 0.6rem;">
+                <i class="bi bi-cloud-arrow-up-fill"></i> + Agregar archivos
+              </button>
+              <span style="font-size: 0.76rem; color: #64748b; line-height: 1.35;">
+                Selecciona uno o varios archivos y quita con <strong>✕</strong> si deseas cambiar alguno.
+              </span>
+            </div>
+
+            <input type="file" id="inputCorroborantes" name="corroborantes" multiple style="display: none;"
+                   accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.rar">
+
+            <!-- Zona derecha: Lista de archivos adjuntos expandida -->
+            <div style="flex: 2 1 320px; display: flex; flex-direction: column; justify-content: center;">
+              <div id="listaArchivosSeleccionados" style="display: flex; flex-direction: column; gap: 0.5rem; width: 100%;">
+                <div style="padding: 1.25rem; border-radius: 1rem; border: 1px solid #e2e8f0; background: rgba(255, 255, 255, 0.65); color: #64748b; font-size: 0.82rem; text-align: center;" id="placeholderArchivos">
+                  <i class="bi bi-files me-1"></i> Aquí aparecerán tus archivos adjuntos listos para enviar
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="button primary">
+            <i class="bi bi-cloud-upload"></i> Enviar despacho con corroborante
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Columna Derecha: Consulta de estado por DNI -->
+    <div class="col-12 col-lg-5">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2><i class="bi bi-search text-primary me-2"></i>Consultar mis despachos</h2>
+            <small class="text-muted">Ingresa tu DNI para ver el estado y respuesta del encargado</small>
+          </div>
+        </div>
+
+        <form th:action="@{/atencion/publica}" method="get" class="d-flex gap-2 mb-3">
+          <input name="dni" th:value="${dniBuscado}" placeholder="Ingresa tu DNI..." required>
+          <button type="submit" class="button primary">Buscar</button>
+        </form>
+
+        <div class="d-flex flex-column gap-2" th:if="${!#lists.isEmpty(historialSolicitudes)}">
+          <div class="p-3 rounded-3 border bg-white bg-opacity-75" th:each="s : ${historialSolicitudes}">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <strong class="text-primary small" th:text="${s.codigoSeguimiento}">ATN-0001</strong>
+              <span class="badge" th:text="${s.estado}">PENDIENTE</span>
+            </div>
+            <div class="fw-bold text-dark small" th:text="${s.asunto}">Asunto</div>
+            <p class="small text-muted mb-2" th:text="${s.descripcion}">Detalle</p>
+            <div class="p-2 rounded bg-light small" th:if="${s.respuestaEncargado != null}">
+              <strong>Respuesta APAFA:</strong> <span th:text="${s.respuestaEncargado}">...</span>
+            </div>
+            <div class="mt-2">
+              <div th:if="${s.urlCorroborante != null}" class="d-flex flex-wrap gap-1">
+                <a th:each="u, st : ${#strings.arraySplit(s.urlCorroborante, ';')}" th:href="${u}" target="_blank" class="button small">
+                  <i class="bi bi-paperclip"></i> Archivo <span th:text="${st.count}">1</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="empty small" th:if="${dniBuscado != null and #lists.isEmpty(historialSolicitudes)}">
+          No se encontraron solicitudes registradas con el DNI <strong th:text="${dniBuscado}"></strong>.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  (function () {
+    const input = document.getElementById('inputCorroborantes');
+    const lista = document.getElementById('listaArchivosSeleccionados');
+    const dt = new DataTransfer();
+
+    function renderLista() {
+      lista.innerHTML = ''; if (dt.files.length === 0) { lista.innerHTML = '<div style="padding: 1.25rem; border-radius: 1rem; border: 1px solid #e2e8f0; background: rgba(255, 255, 255, 0.65); color: #64748b; font-size: 0.82rem; text-align: center;"><i class="bi bi-files me-1"></i> Aquí aparecerán tus archivos adjuntos listos para enviar</div>'; return; } if (dt.files.length === 0) { lista.innerHTML = '<div style="padding: 1.25rem; border-radius: 1rem; border: 1px solid #e2e8f0; background: rgba(255, 255, 255, 0.65); color: #64748b; font-size: 0.82rem; text-align: center;"><i class="bi bi-files me-1"></i> Aquí aparecerán tus archivos adjuntos listos para enviar</div>'; return; } if (dt.files.length === 0) { lista.innerHTML = '<div style="padding: 1.25rem; border-radius: 1rem; border: 1px solid #e2e8f0; background: rgba(255, 255, 255, 0.65); color: #64748b; font-size: 0.82rem; text-align: center;"><i class="bi bi-files me-1"></i> Aquí aparecerán tus archivos adjuntos listos para enviar</div>'; return; }
+      Array.from(dt.files).forEach((file, idx) => {
+        const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+        const row = document.createElement('div');
+        row.style.cssText = 'display: flex; justify-content: space-between; align-items: center; padding: 0.55rem 0.85rem; border-radius: 0.75rem; border: 1px solid #e2e8f0; background: #ffffff; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04); width: 100%;';
+        row.innerHTML = `
+          <span style="font-size: 0.83rem; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-right: 0.75rem;">
+            <i class="bi bi-file-earmark-check text-primary me-1"></i>
+            <strong>${file.name}</strong> <span style="color: #64748b; font-size: 0.76rem;">(${sizeMB} MB)</span>
+          </span>
+          <button type="button" style="flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; border: none; background: #ef4444; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: bold; cursor: pointer; padding: 0;" title="Quitar este archivo">✕</button>
+        `;
+        row.querySelector('button').addEventListener('click', () => {
+          const nuevoDt = new DataTransfer();
+          Array.from(dt.files).forEach((f, i) => { if (i !== idx) nuevoDt.items.add(f); });
+          dt.items.clear();
+          Array.from(nuevoDt.files).forEach(f => dt.items.add(f));
+          input.files = dt.files;
+          renderLista();
+        });
+        lista.appendChild(row);
+      });
+    }
+
+    input.addEventListener('change', () => {
+      Array.from(input.files).forEach(f => dt.items.add(f));
+      input.files = dt.files;
+      renderLista();
+    });
+  })();
+</script>
+</body>
+</html>

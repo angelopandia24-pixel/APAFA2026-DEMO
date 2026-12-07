@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Nueva publicación · APAFA')}"></head>
+<body class="layout-fixed sidebar-expand-lg">
+<div class="app-wrapper">
+  <th:block th:replace="~{fragments :: nav}"></th:block>
+  <main class="app-main">
+    <div class="app-content">
+      <div class="container-fluid">
+        <a class="back" th:href="@{/publicaciones}">← Muro informativo</a>
+        <header class="page-head">
+          <div>
+            <p class="eyebrow">COMUNICACIÓN Y ACUERDOS</p>
+            <h1>Nueva publicación oficial</h1>
+            <p class="muted">Difunde comunicados, actas de asamblea o convocatorias a toda la comunidad.</p>
+          </div>
+        </header>
+        <div th:replace="~{fragments :: alerts}"></div>
+        <form class="panel form-grid" th:action="@{/publicaciones}" th:object="${form}" method="post" enctype="multipart/form-data">
+          <label class="span-2">Título<input th:field="*{titulo}" required></label>
+          <label>Tipo de publicación
+            <select th:field="*{tipo}">
+              <option value="COMUNICADO">Comunicado</option>
+              <option value="ACTA">Acta de asamblea</option>
+              <option value="CONVOCATORIA">Convocatoria</option>
+            </select>
+          </label>
+          <label>Archivo adjunto (opcional)<input type="file" name="archivo" accept="image/jpeg,image/png,application/pdf"></label>
+          <label class="span-2">Contenido<textarea th:field="*{contenido}" rows="5" required></textarea></label>
+          <div class="form-actions">
+            <a class="button" th:href="@{/publicaciones}">Cancelar</a>
+            <button class="button primary" type="submit">Publicar / Guardar borrador</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+  <footer th:replace="~{fragments :: footer}"></footer>
+</div>
+</body>
+</html>

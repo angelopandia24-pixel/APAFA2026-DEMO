@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Nueva necesidad · APAFA')}"></head>
+<body class="layout-fixed sidebar-expand-lg">
+<div class="app-wrapper">
+  <th:block th:replace="~{fragments :: nav}"></th:block>
+  <main class="app-main">
+    <div class="app-content">
+      <div class="container-fluid">
+        <a class="back" th:href="@{/necesidades}">← Necesidades</a>
+        <header class="page-head">
+          <div>
+            <p class="eyebrow">CATÁLOGO INSTITUCIONAL</p>
+            <h1>Registrar necesidad</h1>
+            <p class="muted">Prioriza requerimientos de infraestructura, mobiliario o material educativo.</p>
+          </div>
+        </header>
+        <div th:replace="~{fragments :: alerts}"></div>
+        <form class="panel form-grid" th:action="@{/necesidades}" th:object="${form}" method="post">
+          <label class="span-2">Título de la necesidad<input th:field="*{titulo}" required></label>
+          <label>Categoría
+            <select th:field="*{categoria}">
+              <option value="INFRAESTRUCTURA">Infraestructura</option>
+              <option value="EQUIPAMIENTO">Equipamiento</option>
+              <option value="MATERIAL_EDUCATIVO">Material educativo</option>
+              <option value="SERVICIOS">Servicios básicos</option>
+            </select>
+          </label>
+          <label>Nivel de prioridad
+            <select th:field="*{nivelPrioridad}">
+              <option value="ALTA">Alta</option>
+              <option value="MEDIA">Media</option>
+              <option value="BAJA">Baja</option>
+            </select>
+          </label>
+          <label class="span-2">Descripción detallada<textarea th:field="*{descripcion}" rows="4" required></textarea></label>
+          <div class="form-actions">
+            <a class="button" th:href="@{/necesidades}">Cancelar</a>
+            <button class="button primary" type="submit">Guardar necesidad</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+  <footer th:replace="~{fragments :: footer}"></footer>
+</div>
+</body>
+</html>

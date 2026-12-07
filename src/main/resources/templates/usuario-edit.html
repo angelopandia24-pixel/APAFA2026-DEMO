@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Editar Cuenta y Cargo · APAFA')}"></head>
+<body class="layout-fixed sidebar-expand-lg">
+<div class="app-wrapper">
+  <th:block th:replace="~{fragments :: nav}"></th:block>
+  <main class="app-main">
+    <div class="app-content">
+      <div class="container-fluid">
+        <header class="page-head">
+          <div>
+            <p class="eyebrow">ACTUALIZACIÓN DE TITULAR Y CARGO · PRESIDENCIA</p>
+            <h1>Editar cuenta asignada</h1>
+            <p class="muted">Modifica los datos personales, correo o el cargo/rol institucional del titular seleccionado.</p>
+          </div>
+          <div class="head-actions">
+            <a class="button" th:href="@{/seguridad/roles}"><i class="bi bi-arrow-left"></i> Volver a Roles y cuentas</a>
+          </div>
+        </header>
+
+        <div th:replace="~{fragments :: alerts}"></div>
+
+        <form class="panel" th:action="@{'/usuarios/' + ${id}}" th:object="${form}" method="post">
+          <div class="row g-3 pb-4 mb-4 border-bottom">
+            <div class="col-12 col-md-3">
+              <label class="form-label fw-bold small text-dark mb-1">DNI (8 dígitos)</label>
+              <input class="form-control rounded-3" th:field="*{dni}" maxlength="8" pattern="[0-9]{8}" required>
+            </div>
+            <div class="col-12 col-md-3">
+              <label class="form-label fw-bold small text-dark mb-1">Correo institucional de acceso</label>
+              <input class="form-control rounded-3" th:field="*{correo}" type="email" required>
+            </div>
+            <div class="col-12 col-md-3">
+              <label class="form-label fw-bold small text-dark mb-1">Nombres completos</label>
+              <input class="form-control rounded-3" th:field="*{nombres}" required>
+            </div>
+            <div class="col-12 col-md-3">
+              <label class="form-label fw-bold small text-dark mb-1">Apellidos completos</label>
+              <input class="form-control rounded-3" th:field="*{apellidos}" required>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <div class="fw-bold small text-dark mb-2">Cargos / Roles institucionales asignados</div>
+            <div class="row g-2">
+              <div class="col-12 col-sm-6 col-md-4 col-lg-3"
+                   th:each="rolNombre : ${ {'ADMINISTRADOR','PRESIDENTE','TESORERO','SECRETARIO','FISCAL','DELEGADO_DEPORTE','ASOCIADO'} }">
+                <label class="d-flex align-items-center gap-2 p-3 rounded-3 border bg-light bg-opacity-75 h-100 mb-0" style="cursor:pointer;">
+                  <input type="checkbox" class="form-check-input mt-0 flex-shrink-0" th:field="*{roles}" th:value="${rolNombre}">
+                  <span class="fw-bold small text-primary" th:text="${rolNombre}">ROL</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+            <a class="button" th:href="@{/seguridad/roles}">Cancelar</a>
+            <button type="submit" class="button primary"><i class="bi bi-check2-circle"></i> Guardar cambios del titular</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+  <footer th:replace="~{fragments :: footer}"></footer>
+</div>
+</body>
+</html>

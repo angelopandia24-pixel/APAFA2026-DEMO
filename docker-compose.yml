@@ -1,0 +1,39 @@
+services:
+  apafa-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: apafa-sistema
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8080
+    volumes:
+      - ./data:/app/data
+      - ./uploads:/app/uploads
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # Bloque opcional: PostgreSQL externo (descomentar si se migra desde H2)
+  # ---------------------------------------------------------------------------
+  # postgres:
+  #   image: postgres:16-alpine
+  #   container_name: apafa-postgres
+  #   environment:
+  #     POSTGRES_DB: apafa
+  #     POSTGRES_USER: apafa_user
+  #     POSTGRES_PASSWORD: apafa_password
+  #   ports:
+  #     - "5432:5432"
+  #   volumes:
+  #     - pgdata:/var/lib/postgresql/data
+  #   restart: unless-stopped
+  #
+  # Si habilita PostgreSQL, agregue en apafa-app.environment:
+  #   DB_URL: jdbc:postgresql://postgres:5432/apafa
+  #   DB_USER: apafa_user
+  #   DB_PASSWORD: apafa_password
+
+# volumes:
+#   pgdata:

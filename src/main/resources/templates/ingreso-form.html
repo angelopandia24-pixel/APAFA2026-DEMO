@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Registrar ingreso · APAFA')}"></head>
+<body class="layout-fixed sidebar-expand-lg">
+<div class="app-wrapper">
+  <th:block th:replace="~{fragments :: nav}"></th:block>
+  <main class="app-main">
+    <div class="app-content">
+      <div class="container-fluid">
+        <a class="back" th:href="@{/finanzas}">← Finanzas</a>
+        <header class="page-head">
+          <div>
+            <p class="eyebrow">MOVIMIENTO FINANCIERO</p>
+            <h1>Registrar ingreso</h1>
+            <p class="muted">El comprobante digital es obligatorio (JPG, PNG o PDF · máximo 5 MB).</p>
+          </div>
+        </header>
+        <div th:replace="~{fragments :: alerts}"></div>
+        <form class="panel form-grid" th:action="@{/finanzas/ingresos}" th:object="${form}" method="post" enctype="multipart/form-data">
+          <label>Fecha<input th:field="*{fecha}" type="date" required></label>
+          <label>Monto (S/)<input th:field="*{monto}" type="number" min="0.01" step="0.01" required></label>
+          <label class="span-2">Concepto<input th:field="*{concepto}" maxlength="500" required></label>
+          <label>Tipo de ingreso
+            <select th:field="*{tipoIngreso}">
+              <option value="CUOTA_ORDINARIA">Cuota ordinaria</option>
+              <option value="APORTE_EXTRAORDINARIO">Aporte extraordinario</option>
+              <option value="MATRICULA">Matrícula</option>
+              <option value="PAE">Aporte PAE</option>
+              <option value="INSCRIPCION_EVENTO">Inscripción a evento</option>
+            </select>
+          </label>
+          <label>Asociado
+            <select th:field="*{asociadoId}">
+              <option value="">Sin asociado específico</option>
+              <option th:each="u:${asociados}" th:value="${u.id}" th:text="${u.nombres+' '+u.apellidos+' · '+u.dni}"></option>
+            </select>
+          </label>
+          <label>Actividad vinculada
+            <select th:field="*{actividadId}">
+              <option value="">Ninguna</option>
+              <option th:each="a:${actividades}" th:value="${a.id}" th:text="${a.nombreEvento}"></option>
+            </select>
+          </label>
+          <label>Origen del aporte<input th:field="*{origenAporte}"></label>
+          <label>Número de recibo<input th:field="*{numeroRecibo}"></label>
+          <label class="check-label"><input th:field="*{pae}" type="checkbox"> Registrar en el fondo PAE</label>
+          <fieldset class="span-2">
+            <legend>Comprobante de pago</legend>
+            <div class="form-grid">
+              <label>Tipo
+                <select th:field="*{tipoComprobante}">
+                  <option>RECIBO</option>
+                  <option>BOLETA</option>
+                  <option>FACTURA</option>
+                  <option>RECIBO_HONORARIOS</option>
+                </select>
+              </label>
+              <label>Serie / número<input th:field="*{numeroSerie}"></label>
+              <label>RUC emisor<input th:field="*{rucEmisor}" maxlength="11"></label>
+              <label>Archivo digital<input type="file" name="comprobante" accept="image/jpeg,image/png,application/pdf" required></label>
+            </div>
+          </fieldset>
+          <div class="form-actions">
+            <a class="button" th:href="@{/finanzas}">Cancelar</a>
+            <button class="button primary" type="submit">Guardar ingreso</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+  <footer th:replace="~{fragments :: footer}"></footer>
+</div>
+</body>
+</html>

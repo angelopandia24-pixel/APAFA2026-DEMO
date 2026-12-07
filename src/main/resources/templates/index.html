@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Inicio - APAFA I.E. 9 de Diciembre')}"></head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/}">APAFA I.E. "9 de Diciembre"</a>
+        <div class="d-flex gap-2">
+            <a sec:authorize="isAnonymous()" class="btn btn-light btn-sm fw-semibold" th:href="@{/login}">Iniciar Sesión</a>
+            <a sec:authorize="isAuthenticated()" class="btn btn-light btn-sm fw-semibold" th:href="@{/dashboard}">Ir al Panel</a>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <span class="badge bg-primary-subtle text-primary mb-2">Ayacucho - Perú</span>
+            <h1 class="display-6 fw-bold text-dark">Sistema Web de Gestión, Historial Dirigencial y Rendición de Cuentas</h1>
+            <p class="lead text-muted mt-3">
+                Plataforma institucional de la Asociación de Padres de Familia (APAFA) de la I.E. "9 de Diciembre" para garantizar
+                la transparencia financiera, el resguardo de comprobantes digitales y la continuidad de las gestiones directivas.
+            </p>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <a sec:authorize="isAnonymous()" class="btn btn-primary btn-lg" th:href="@{/login}">Ingresar al Sistema</a>
+                <a sec:authorize="isAuthenticated()" class="btn btn-primary btn-lg" th:href="@{/dashboard}">Ingresar al Panel Principal</a>
+                <a class="btn btn-outline-secondary btn-lg" th:href="@{/finanzas}">Transparencia Financiera</a>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h5 class="card-title fw-bold mb-3">Módulos del Sistema</h5>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item px-0">Control de Ingresos, Egresos y Fondo PAE</li>
+                        <li class="list-group-item px-0">Historial Dirigencial y Evaluaciones</li>
+                        <li class="list-group-item px-0">Catálogo Priorizado de Necesidades</li>
+                        <li class="list-group-item px-0">Muro Informativo, Actas y Convocatorias</li>
+                        <li class="list-group-item px-0">Bitácora de Auditoría Inmutable</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Roles, Permisos y Cuentas · APAFA')}"></head>
+<body class="layout-fixed sidebar-expand-lg">
+<div class="app-wrapper">
+  <th:block th:replace="~{fragments :: nav}"></th:block>
+  <main class="app-main">
+    <div class="app-content">
+      <div class="container-fluid">
+
+        <header class="page-head">
+          <div>
+            <p class="eyebrow">CONTROL DE ACCESO EXCLUSIVO · PRESIDENCIA / ADMINISTRACIÓN</p>
+            <h1>Cuentas y módulos por cargo</h1>
+            <p class="muted">Visualiza las cuentas activas y asigna nuevos encargados configurando sus módulos en un solo paso.</p>
+          </div>
+          <div class="head-actions">
+            <a class="button" th:href="@{/usuarios/estudiantes}"><i class="bi bi-mortarboard-fill"></i> Padrón Estudiantes</a>
+            <button class="button primary" type="button" data-bs-toggle="collapse" data-bs-target="#panelNuevoEncargado" aria-expanded="false">
+              <i class="bi bi-person-plus-fill"></i> + Asignar nuevo encargado a un cargo
+            </button>
+          </div>
+        </header>
+
+        <div th:replace="~{fragments :: alerts}"></div>
+
+        <div class="panel">
+
+          <!-- 1. VISTA PRINCIPAL POR DEFECTO: SOLO CUENTAS ACTIVAS POR CARGO -->
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <h2 class="mb-0"><i class="bi bi-people-fill text-primary me-2"></i>Cuentas activas por cargo</h2>
+              <small class="text-muted">Cada cuenta queda protegida y solo se modifica desde su botón Editar</small>
+            </div>
+            <span class="badge" th:text="${#lists.size(usuarios)} + ' cuenta(s) activa(s)'">0</span>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-12 col-md-6 col-xl-4" th:each="u : ${usuarios}">
+              <div class="rounded-4 p-3 border h-100 d-flex flex-column justify-content-between shadow-sm"
+                   style="background: linear-gradient(135deg, rgba(255,255,255,0.96), rgba(239,246,255,0.92));">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                  <img th:src="${u.fotoPerfilUrl != null ? u.fotoPerfilUrl : 'https://ui-avatars.com/api/?name=' + u.nombres + '+' + u.apellidos + '&background=2563eb&color=fff&size=96&bold=true'}"
+                       class="rounded-circle border border-2 border-primary shadow-sm"
+                       style="width:52px;height:52px;object-fit:cover;" alt="Miniatura">
+                  <div class="min-w-0 flex-1">
+                    <div class="fw-bold text-dark text-truncate" th:text="${u.nombres + ' ' + u.apellidos}">Titular</div>
+                    <div class="small text-muted text-truncate" th:text="${u.correo}">correo</div>
+                    <div class="mt-1">
+                      <span class="badge bg-primary text-white me-1" th:each="r : ${u.roles}" th:text="${r}">CARGO</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="border-top pt-2 mt-2">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">DNI: <strong th:text="${u.dni}">00000000</strong></small>
+                    <div class="d-flex gap-1">
+                      <button type="button" class="button small"
+                              th:if="${u.correo != 'admin@apafa.local'}"
+                              th:data-dni="${u.dni}"
+                              onclick="mostrarClaveInicial(this)"
+                              title="Visualizar contraseña inicial generada">
+                        <i class="bi bi-eye-fill"></i> Clave
+                      </button>
+                      <a th:href="@{'/usuarios/' + ${u.id} + '/editar'}" class="button small primary">
+                        <i class="bi bi-pencil-square"></i> Editar
+                      </a>
+                    </div>
+                  </div>
+                  <div class="mt-2 px-2 py-1 rounded bg-light border small d-none clave-box">
+                    <span class="text-muted">Clave inicial:</span>
+                    <code class="fw-bold text-primary clave-texto"></code>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. FORMULARIO OCULTO POR DEFECTO (SE DESPLIEGA SOLO AL PULSAR EL BOTÓN SUPERIOR) -->
+          <div class="collapse mt-4 pt-4 border-top" id="panelNuevoEncargado">
+            <div class="rounded-4 p-3 p-md-4 border bg-white shadow-sm">
+              <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-4">
+                <div>
+                  <h2 class="mb-1"><i class="bi bi-person-badge-fill text-primary me-2"></i>Registrar datos completos del encargado</h2>
+                  <small class="text-muted">Completa los datos, elige el cargo para ajustar sus módulos abajo y guarda todo de una vez.</small>
+                </div>
+                <button type="button" class="btn btn-sm btn-light rounded-circle border" style="width:32px;height:32px;" data-bs-toggle="collapse" data-bs-target="#panelNuevoEncargado" title="Cerrar">✕</button>
+              </div>
+
+              <form th:action="@{/seguridad/roles/crear-usuario}" method="post">
+                <!-- Cuadrícula limpia de 4 datos personales (cuenta y contraseña se autogeneran al guardar) -->
+                <div class="row g-3 pb-4 mb-4 border-bottom">
+                  <div class="col-12 col-md-3">
+                    <label class="form-label fw-bold small text-dark mb-1">DNI (8 dígitos)</label>
+                    <input class="form-control rounded-3" name="dni" maxlength="8" pattern="[0-9]{8}" placeholder="Ej. 75568078" required>
+                  </div>
+                  <div class="col-12 col-md-3">
+                    <label class="form-label fw-bold small text-dark mb-1">Nombres completos</label>
+                    <input class="form-control rounded-3" name="nombres" placeholder="Ej. Juan Carlos" required>
+                  </div>
+                  <div class="col-12 col-md-3">
+                    <label class="form-label fw-bold small text-dark mb-1">Apellidos completos</label>
+                    <input class="form-control rounded-3" name="apellidos" placeholder="Ej. Pérez Quispe" required>
+                  </div>
+                  <div class="col-12 col-md-3">
+                    <label class="form-label fw-bold small text-dark mb-1">Cargo / Rol que ocupará</label>
+                    <select class="form-select rounded-3" name="roles" id="selectCargoEncargado" required>
+                      <option th:each="r : ${roles}"
+                              th:value="${r.nombreRol}"
+                              th:data-permisos="${#strings.listJoin(r.permisos.![id], ',')}"
+                              th:text="${r.nombreRol + ' — ' + r.descripcion}">ROL</option>
+                    </select>
+                  </div>
+                  <div class="col-12">
+                    <div class="px-3 py-2 rounded-3 bg-primary-subtle text-primary small">
+                      <i class="bi bi-magic me-1"></i> El <strong>correo institucional</strong> y la <strong>contraseña inicial</strong> se autogenerarán automáticamente al guardar los datos.
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Continuación directa: Módulos habilitados para el cargo seleccionado -->
+                <div class="mb-3">
+                  <h3 class="h5 fw-bold mb-1 text-dark"><i class="bi bi-sliders text-primary me-2"></i>Módulos habilitados para el cargo seleccionado</h3>
+                  <small class="text-muted">Los cuadros marcados corresponden al cargo elegido arriba; puedes ajustarlos antes de generar la cuenta.</small>
+                </div>
+
+                <div class="row g-2 mb-4" id="gridPermisosUnificado">
+                  <div class="col-12 col-md-6 col-xl-4" th:each="p : ${permissions}">
+                    <label class="d-flex align-items-start gap-2 p-3 rounded-3 border bg-light bg-opacity-50 h-100" style="cursor:pointer;">
+                      <input type="checkbox" class="form-check-input mt-1 flex-shrink-0 perm-checkbox" name="permissionIds" th:value="${p.id}">
+                      <span class="min-w-0">
+                        <strong class="d-block text-primary small" th:text="${p.codigoPermiso}">CODIGO</strong>
+                        <small class="text-muted d-block" style="line-height:1.25;" th:text="${p.descripcion}">Descripción</small>
+                      </span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Acciones finales -->
+                <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                  <button type="button" class="button" data-bs-toggle="collapse" data-bs-target="#panelNuevoEncargado">Cancelar</button>
+                  <button type="submit" class="button primary">
+                    <i class="bi bi-check2-circle"></i> Guardar datos y generar cuenta
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer th:replace="~{fragments :: footer}"></footer>
+</div>
+
+<script>
+    function mostrarClaveInicial(btn) {
+    const card = btn.closest('.rounded-4');
+    const box = card.querySelector('.clave-box');
+    const code = card.querySelector('.clave-texto');
+    const dni = (btn.getAttribute('data-dni') || '').trim();
+    const sufijo = dni.slice(-3);
+    code.textContent = 'Apafa2026#' + sufijo + 'X!';
+    box.classList.toggle('d-none');
+  }
+    function mostrarClaveInicial(btn) {
+    const card = btn.closest('.rounded-4');
+    const box = card.querySelector('.clave-box');
+    const code = card.querySelector('.clave-texto');
+    const dni = (btn.getAttribute('data-dni') || '').trim();
+    const sufijo = dni.slice(-3);
+    code.textContent = 'Apafa2026#' + sufijo + 'X!';
+    box.classList.toggle('d-none');
+  }
+    function mostrarClaveInicial(btn) {
+    const card = btn.closest('.rounded-4');
+    const box = card.querySelector('.clave-box');
+    const code = card.querySelector('.clave-texto');
+    const dni = (btn.getAttribute('data-dni') || '').trim();
+    const sufijo = dni.slice(-3);
+    code.textContent = 'Apafa2026#' + sufijo + 'X!';
+    box.classList.toggle('d-none');
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    const selectCargo = document.getElementById('selectCargoEncargado');
+    const checkboxes = document.querySelectorAll('.perm-checkbox');
+
+    function sincronizarPermisosPorCargo() {
+      const opt = selectCargo.options[selectCargo.selectedIndex];
+      const raw = opt ? (opt.getAttribute('data-permisos') || '') : '';
+      const idsActivos = new Set(raw.split(',').filter(Boolean));
+      checkboxes.forEach(cb => {
+        cb.checked = idsActivos.has(cb.value);
+      });
+    }
+
+    if (selectCargo) {
+      selectCargo.addEventListener('change', sincronizarPermisosPorCargo);
+      sincronizarPermisosPorCargo();
+    }
+  });
+</script>
+</body>
+</html>

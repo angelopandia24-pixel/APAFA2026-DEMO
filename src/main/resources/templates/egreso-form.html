@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Registrar egreso · APAFA')}"></head>
+<body class="layout-fixed sidebar-expand-lg">
+<div class="app-wrapper">
+  <th:block th:replace="~{fragments :: nav}"></th:block>
+  <main class="app-main">
+    <div class="app-content">
+      <div class="container-fluid">
+        <a class="back" th:href="@{/finanzas}">← Finanzas</a>
+        <header class="page-head">
+          <div>
+            <p class="eyebrow">MOVIMIENTO FINANCIERO</p>
+            <h1>Registrar egreso</h1>
+            <p class="muted">Todo gasto requiere comprobante digital y verificación de saldo disponible.</p>
+          </div>
+        </header>
+        <div th:replace="~{fragments :: alerts}"></div>
+        <form class="panel form-grid" th:action="@{/finanzas/egresos}" th:object="${form}" method="post" enctype="multipart/form-data">
+          <label>Fecha<input th:field="*{fecha}" type="date" required></label>
+          <label>Monto (S/)<input th:field="*{monto}" type="number" min="0.01" step="0.01" required></label>
+          <label class="span-2">Concepto<input th:field="*{concepto}" maxlength="500" required></label>
+          <label>Categoría de gasto
+            <select th:field="*{categoria}">
+              <option value="MANTENIMIENTO">Mantenimiento</option>
+              <option value="EQUIPAMIENTO">Equipamiento</option>
+              <option value="PAE">Programa PAE</option>
+              <option value="ACTIVIDAD">Actividad institucional</option>
+              <option value="ADMINISTRATIVO">Administrativo</option>
+            </select>
+          </label>
+          <label>Destino del gasto<input th:field="*{destinoGasto}" required></label>
+          <label>Autorizado por<input th:field="*{autorizadoPor}" required></label>
+          <label>Actividad vinculada
+            <select th:field="*{actividadId}">
+              <option value="">Ninguna</option>
+              <option th:each="a:${actividades}" th:value="${a.id}" th:text="${a.nombreEvento}"></option>
+            </select>
+          </label>
+          <label class="check-label"><input th:field="*{pae}" type="checkbox"> Descontar del fondo PAE</label>
+          <fieldset class="span-2">
+            <legend>Comprobante de sustento</legend>
+            <div class="form-grid">
+              <label>Tipo
+                <select th:field="*{tipoComprobante}">
+                  <option>BOLETA</option>
+                  <option>FACTURA</option>
+                  <option>RECIBO_HONORARIOS</option>
+                  <option>RECIBO</option>
+                </select>
+              </label>
+              <label>Serie / número<input th:field="*{numeroSerie}"></label>
+              <label>RUC emisor<input th:field="*{rucEmisor}" maxlength="11"></label>
+              <label>Archivo digital<input type="file" name="comprobante" accept="image/jpeg,image/png,application/pdf" required></label>
+            </div>
+          </fieldset>
+          <div class="form-actions">
+            <a class="button" th:href="@{/finanzas}">Cancelar</a>
+            <button class="button primary" type="submit">Guardar egreso</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+  <footer th:replace="~{fragments :: footer}"></footer>
+</div>
+</body>
+</html>

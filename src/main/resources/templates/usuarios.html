@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Usuarios y Cargos · APAFA')}"></head>
+<body class="layout-fixed sidebar-expand-lg">
+<div class="app-wrapper">
+  <th:block th:replace="~{fragments :: nav}"></th:block>
+  <main class="app-main">
+    <div class="app-content">
+      <div class="container-fluid">
+        <header class="page-head">
+          <div>
+            <p class="eyebrow">ADMINISTRACIÓN DE DIRECTIVA Y ENCARGADOS</p>
+            <h1>Cuentas y cargos asignados</h1>
+            <p class="muted">Genera la cuenta de cada encargado según su cargo; una vez generada queda protegida y solo modificable desde "Editar".</p>
+          </div>
+          <div class="head-actions">
+            <a class="button" th:href="@{/usuarios/estudiantes}"><i class="bi bi-mortarboard"></i> Estudiantes</a>
+            <a class="button primary" th:href="@{/usuarios/nuevo}"><i class="bi bi-person-plus-fill"></i> Generar nueva cuenta</a>
+          </div>
+        </header>
+
+        <div th:replace="~{fragments :: alerts}"></div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Cuentas registradas en la APAFA</h2>
+              <small class="text-muted">Cada usuario accede únicamente a los módulos habilitados por su cargo</small>
+            </div>
+            <span class="badge" th:text="${#lists.size(usuarios)} + ' cuenta(s)'">0 cuentas</span>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Titular</th>
+                  <th>DNI</th>
+                  <th>Correo de acceso</th>
+                  <th>Cargo / Roles</th>
+                  <th>Estado</th>
+                  <th>Gestión</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="u : ${usuarios}">
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <img th:src="${u.fotoPerfilUrl != null ? u.fotoPerfilUrl : 'https://ui-avatars.com/api/?name=' + u.nombres + '+' + u.apellidos + '&background=3b82f6&color=fff&size=64'}"
+                           class="rounded-circle" style="width:34px;height:34px;object-fit:cover;" alt="">
+                      <strong th:text="${u.nombres + ' ' + u.apellidos}">Nombre</strong>
+                    </div>
+                  </td>
+                  <td th:text="${u.dni}">00000000</td>
+                  <td th:text="${u.correo}">correo@apafa.local</td>
+                  <td>
+                    <span class="badge me-1" th:each="r : ${u.roles}" th:text="${r}">CARGO</span>
+                  </td>
+                  <td>
+                    <span class="badge" th:text="${u.estado}">ACTIVO</span>
+                  </td>
+                  <td>
+                    <div class="d-flex align-items-center gap-1">
+                      <a class="button small primary" th:href="@{'/usuarios/' + ${u.id} + '/editar'}">
+                        <i class="bi bi-pencil-square"></i> Editar
+                      </a>
+                      <span class="badge bg-light text-muted border" title="Cuenta protegida contra borrado">
+                        <i class="bi bi-lock-fill"></i> Protegida
+                      </span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer th:replace="~{fragments :: footer}"></footer>
+</div>
+</body>
+</html>

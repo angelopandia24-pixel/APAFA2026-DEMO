@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Bandeja de Atención · APAFA')}"></head>
+<body class="layout-fixed sidebar-expand-lg">
+<div class="app-wrapper">
+  <th:block th:replace="~{fragments :: nav}"></th:block>
+
+  <main class="app-main">
+    <div class="app-content pt-3">
+      <div class="container-fluid">
+        <header class="page-head">
+          <div>
+            <p class="eyebrow">DESPACHO Y SEGUIMIENTO · COMUNIDAD EDUCATIVA</p>
+            <h1>Atención al Estudiante y Docente</h1>
+            <p class="muted">Revisa los corroborantes adjuntos (fotos/documentos) y emite respuesta oficial.</p>
+          </div>
+          <div class="head-actions">
+            <a th:href="@{/atencion}" class="button" th:classappend="${filtroEstado == null ? 'primary' : ''}">Todos</a>
+            <a th:href="@{/atencion(estado='PENDIENTE')}" class="button" th:classappend="${filtroEstado == 'PENDIENTE' ? 'primary' : ''}">Pendientes</a>
+            <a th:href="@{/atencion(estado='EN_REVISION')}" class="button" th:classappend="${filtroEstado == 'EN_REVISION' ? 'primary' : ''}">En revisión</a>
+            <a th:href="@{/atencion(estado='ATENDIDO')}" class="button" th:classappend="${filtroEstado == 'ATENDIDO' ? 'primary' : ''}">Atendidos</a>
+          </div>
+        </header>
+
+        <div th:replace="~{fragments :: alerts}"></div>
+
+        <!-- Diseño estilo Inbox / Mesa de Despacho (3 columnas armoniosas) -->
+        <div class="row g-3" th:if="${seleccionada != null}">
+          <!-- Columna 1: Lista de despachos -->
+          <div class="col-12 col-lg-4">
+            <div class="panel p-2 h-100 mb-0">
+              <div class="p-2 border-bottom fw-bold small text-muted text-uppercase">
+                Despachos recibidos (<span th:text="${#lists.size(solicitudes)}">0</span>)
+              </div>
+              <div class="list-group list-group-flush mt-1">
+                <a th:each="item : ${solicitudes}"
+                   th:href="@{/atencion(id=${item.id}, estado=${filtroEstado})}"
+                   class="list-group-item list-group-item-action rounded-3 mb-1 border-0"
+                   th:classappend="${item.id == seleccionada.id ? 'bg-primary text-white shadow-sm' : 'bg-transparent'}">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <strong class="small" th:text="${item.nombresCompletos}">Nombre</strong>
+                    <span class="badge" th:text="${item.estado}">PENDIENTE</span>
+                  </div>
+                  <div class="small text-truncate" th:text="${item.asunto}">Asunto</div>
+                  <small class="opacity-75" style="font-size:0.72rem;" th:text="${item.codigoSeguimiento + ' · ' + item.tipoSolicitante}">ATN</small>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Columna 2: Hilo de conversación + Vista de corroborante -->
+          <div class="col-12 col-lg-5">
+            <div class="panel h-100 mb-0 d-flex flex-column justify-content-between">
+              <div>
+                <div class="panel-head">
+                  <div>
+                    <span class="badge mb-1" th:text="${seleccionada.codigoSeguimiento}">ATN-0001</span>
+                    <h2 th:text="${seleccionada.asunto}">Asunto</h2>
+                  </div>
+                  <span class="badge bg-info-subtle text-info-emphasis" th:text="${seleccionada.tipoSolicitante}">ESTUDIANTE</span>
+                </div>
+
+                <!-- Burbuja del solicitante -->
+                <div class="p-3 rounded-4 bg-light border mb-3">
+                  <div class="small fw-bold text-primary mb-1" th:text="${seleccionada.nombresCompletos}">Solicitante</div>
+                  <p class="mb-2 small" th:text="${seleccionada.descripcion}">Detalle</p>
+                  <div th:if="${seleccionada.urlCorroborante != null}" class="d-flex flex-column gap-1">
+                    <div th:each="u, st : ${#strings.arraySplit(seleccionada.urlCorroborante, ';')}" class="p-2 rounded-3 bg-white border d-flex justify-content-between align-items-center">
+                      <span class="small text-truncate me-2">
+                        <i class="bi bi-paperclip text-primary me-1"></i>
+                        <span th:text="${#strings.arraySplit(seleccionada.nombreArchivoCorroborante, ';').length >= st.count ? #strings.arraySplit(seleccionada.nombreArchivoCorroborante, ';')[st.index] : 'Adjunto ' + st.count}">Archivo</span>
+                      </span>
+                      <a th:href="${u}" target="_blank" class="button primary small">Abrir</a>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Burbuja de respuesta si existe -->
+                <div class="p-3 rounded-4 text-white mb-3" th:if="${seleccionada.respuestaEncargado != null}"
+                     style="background: linear-gradient(135deg, #2563eb, #0ea5e9);">
+                  <div class="small opacity-75 mb-1">
+                    Respuesta emitida por <strong th:text="${seleccionada.atendidoPor}">Encargado</strong>
+                  </div>
+                  <p class="mb-0 small" th:text="${seleccionada.respuestaEncargado}">Respuesta</p>
+                </div>
+              </div>
+
+              <!-- Formulario de respuesta rápida -->
+              <form th:action="@{'/atencion/' + ${seleccionada.id} + '/responder'}" method="post" class="border-top pt-3">
+                <div class="mb-2">
+                  <label class="small fw-bold mb-1">Estado del despacho</label>
+                  <select name="estado">
+                    <option value="EN_REVISION" th:selected="${seleccionada.estado == 'EN_REVISION'}">En revisión</option>
+                    <option value="ATENDIDO" th:selected="${seleccionada.estado == 'ATENDIDO'}">Atendido / Aprobado</option>
+                    <option value="OBSERVADO" th:selected="${seleccionada.estado == 'OBSERVADO'}">Observado (requiere subsanar)</option>
+                  </select>
+                </div>
+                <div class="mb-2">
+                  <label class="small fw-bold mb-1">Mensaje / Resolución para el solicitante</label>
+                  <textarea name="respuestaEncargado" rows="3" placeholder="Escribe la respuesta oficial..." required
+                            th:text="${seleccionada.respuestaEncargado}"></textarea>
+                </div>
+                <div class="text-end">
+                  <button type="submit" class="button primary"><i class="bi bi-send-fill"></i> Guardar y notificar respuesta</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Columna 3: Ficha del solicitante -->
+          <div class="col-12 col-lg-3">
+            <div class="panel h-100 mb-0 text-center">
+              <div class="mx-auto mb-2 d-grid place-items-center rounded-circle text-white fw-bold shadow-sm"
+                   style="width:68px;height:68px;background:linear-gradient(135deg,#3b82f6,#06b6d4);font-size:1.6rem;">
+                <i class="bi bi-person-vcard"></i>
+              </div>
+              <h6 class="fw-bold mb-0" th:text="${seleccionada.nombresCompletos}">Nombre</h6>
+              <small class="text-muted d-block mb-3" th:text="${seleccionada.tipoSolicitante}">ESTUDIANTE</small>
+
+              <div class="text-start small border-top pt-3 d-flex flex-column gap-2">
+                <div><span class="text-muted d-block">DNI:</span><strong th:text="${seleccionada.dni}">00000000</strong></div>
+                <div><span class="text-muted d-block">Grado / Área:</span><strong th:text="${seleccionada.gradoArea != null ? seleccionada.gradoArea : 'No especificado'}">-</strong></div>
+                <div><span class="text-muted d-block">Teléfono:</span><strong th:text="${seleccionada.telefonoContacto != null ? seleccionada.telefonoContacto : 'No registrado'}">-</strong></div>
+                <div><span class="text-muted d-block">Fecha envío:</span><strong th:text="${#temporals.format(seleccionada.fechaRegistro, 'dd/MM/yyyy HH:mm')}">-</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel text-center py-5" th:if="${seleccionada == null}">
+          <i class="bi bi-inbox fs-1 text-primary d-block mb-2"></i>
+          <h5>No hay despachos en esta bandeja</h5>
+          <p class="text-muted small">Los estudiantes, docentes y padres pueden enviar sus solicitudes desde el portal público.</p>
+          <a th:href="@{/atencion/publica}" target="_blank" class="button primary">Abrir formulario público de atención</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer th:replace="~{fragments :: footer}"></footer>
+</div>
+</body>
+</html>

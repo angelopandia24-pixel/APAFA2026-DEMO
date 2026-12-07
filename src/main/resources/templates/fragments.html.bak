@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title}">APAFA I.E. 9 de Diciembre</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.1/styles/overlayscrollbars.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.10.4/dist/css/adminlte.min.css" />
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+
+<div th:fragment="nav" class="app-wrapper">
+  <!-- Navbar superior AdminLTE v4 -->
+  <nav class="app-header navbar navbar-expand bg-body border-bottom">
+    <div class="container-fluid">
+      <ul class="navbar-nav">
+        <li class="nav-item">
+          <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button"><i class="bi bi-list"></i></a>
+        </li>
+        <li class="nav-item d-none d-md-block">
+          <a th:href="@{/dashboard}" class="nav-link fw-semibold">APAFA I.E. "9 de Diciembre"</a>
+        </li>
+      </ul>
+      <ul class="navbar-nav ms-auto align-items-center gap-2">
+        <li class="nav-item">
+          <button type="button" class="btn btn-sm btn-outline-secondary" id="themeToggleBtn" title="Cambiar tema">
+            <i class="bi bi-circle-half"></i>
+          </button>
+        </li>
+        <li class="nav-item d-none d-sm-inline-block">
+          <span sec:authentication="name" class="nav-link text-muted small"></span>
+        </li>
+        <li class="nav-item">
+          <a class="btn btn-sm btn-outline-primary" th:href="@{/cuenta/clave}">Contraseña</a>
+        </li>
+        <li class="nav-item">
+          <form th:action="@{/logout}" method="post" class="d-inline">
+            <button class="btn btn-sm btn-outline-danger" type="submit">Salir</button>
+          </form>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Sidebar AdminLTE v4 -->
+  <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+    <div class="sidebar-brand">
+      <a th:href="@{/dashboard}" class="brand-link text-decoration-none">
+        <span class="brand-text fw-bold">APAFA 9 Dic.</span>
+      </a>
+    </div>
+    <div class="sidebar-wrapper">
+      <nav class="mt-2">
+        <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="menu">
+          <li class="nav-item" sec:authorize="hasAuthority('PERM_PANEL_CONSULTAR')">
+            <a th:href="@{/dashboard}" class="nav-link"><i class="nav-icon bi bi-speedometer2"></i><p>Panel</p></a>
+          </li>
+          <li class="nav-item" sec:authorize="hasAuthority('PERM_FINANZAS_CONSULTAR')">
+            <a th:href="@{/finanzas}" class="nav-link"><i class="nav-icon bi bi-cash-coin"></i><p>Finanzas</p></a>
+          </li>
+          <li class="nav-item" sec:authorize="hasAuthority('PERM_NECESIDADES_CONSULTAR')">
+            <a th:href="@{/necesidades}" class="nav-link"><i class="nav-icon bi bi-list-check"></i><p>Necesidades</p></a>
+          </li>
+          <li class="nav-item" sec:authorize="hasAuthority('PERM_HISTORIAL_CONSULTAR')">
+            <a th:href="@{/historial}" class="nav-link"><i class="nav-icon bi bi-clock-history"></i><p>Historial</p></a>
+          </li>
+          <li class="nav-item" sec:authorize="hasAuthority('PERM_COMUNICACION_CONSULTAR')">
+            <a th:href="@{/publicaciones}" class="nav-link"><i class="nav-icon bi bi-megaphone"></i><p>Muro</p></a>
+          </li>
+          <li class="nav-item" sec:authorize="hasAuthority('PERM_PAE_GESTIONAR')">
+            <a th:href="@{/finanzas/pae}" class="nav-link"><i class="nav-icon bi bi-cup-hot"></i><p>Programa PAE</p></a>
+          </li>
+          <li class="nav-item" sec:authorize="hasAuthority('PERM_ACTIVIDADES_GESTIONAR')">
+            <a th:href="@{/finanzas/actividades}" class="nav-link"><i class="nav-icon bi bi-trophy"></i><p>Actividades</p></a>
+          </li>
+          <li class="nav-item" sec:authorize="hasAuthority('PERM_NECESIDADES_GESTIONAR')">
+            <a th:href="@{/necesidades/gestion}" class="nav-link"><i class="nav-icon bi bi-receipt"></i><p>Solicitudes</p></a>
+          </li>
+          <li class="nav-item" sec:authorize="hasAuthority('PERM_HISTORIAL_GESTIONAR')">
+            <a th:href="@{/historial/gestion}" class="nav-link"><i class="nav-icon bi bi-people"></i><p>Gestión dirigencial</p></a>
+          </li>
+          <li class="nav-item" sec:authorize="hasAuthority('PERM_COMUNICACION_CONSULTAR')">
+            <a th:href="@{/notificaciones}" class="nav-link"><i class="nav-icon bi bi-bell"></i><p>Notificaciones</p></a>
+          </li>
+          <li class="nav-item" sec:authorize="hasAuthority('PERM_AUDITORIA_CONSULTAR')">
+            <a th:href="@{/auditoria}" class="nav-link"><i class="nav-icon bi bi-shield-check"></i><p>Auditoría</p></a>
+          </li>
+          <li class="nav-item" sec:authorize="hasAuthority('PERM_USUARIOS_GESTIONAR')">
+            <a th:href="@{/usuarios}" class="nav-link"><i class="nav-icon bi bi-person-badge"></i><p>Usuarios</p></a>
+          </li>
+          <li class="nav-item" sec:authorize="hasAuthority('PERM_USUARIOS_GESTIONAR')">
+            <a th:href="@{/seguridad/roles}" class="nav-link"><i class="nav-icon bi bi-key"></i><p>Roles y permisos</p></a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </aside>
+</div>
+
+<div th:fragment="alerts" class="alerts" role="status">
+  <div class="alert alert-success success" th:if="${success}" th:text="${success}"></div>
+  <div class="alert alert-danger error" th:if="${error}" th:text="${error}"></div>
+</div>
+
+<footer th:fragment="footer" class="app-footer text-center small text-muted py-3">
+  Sistema de gestión y rendición de cuentas · APAFA · I.E. 9 de Diciembre, Ayacucho
+  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.1/browser/overlayscrollbars.browser.es6.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/admin-lte@4.10.4/dist/js/adminlte.min.js"></script>
+  <script>
+    (function () {
+      const saved = localStorage.getItem('apafa-theme') || 'light';
+      document.documentElement.setAttribute('data-bs-theme', saved);
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) {
+        btn.addEventListener('click', function () {
+          const cur = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-bs-theme', cur);
+          localStorage.setItem('apafa-theme', cur);
+        });
+      }
+    })();
+  </script>
+</footer>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Representantes Estudiantiles · APAFA')}"></head>
+<body class="layout-fixed sidebar-expand-lg">
+<div class="app-wrapper">
+  <th:block th:replace="~{fragments :: nav}"></th:block>
+  <main class="app-main">
+    <div class="app-content">
+      <div class="container-fluid">
+
+        <header class="page-head">
+          <div>
+            <p class="eyebrow">VEEDURÍA ESTUDIANTIL</p>
+            <h1>Representantes Estudiantiles</h1>
+            <p class="muted">Registro con firma digital del estudiante y autorización física anexada del padre o tutor.</p>
+          </div>
+          <div class="head-actions">
+            <a class="button" th:href="@{/seguridad/roles}"><i class="bi bi-arrow-left"></i> Cuentas y Roles</a>
+          </div>
+        </header>
+
+        <div th:replace="~{fragments :: alerts}"></div>
+
+        <div class="row g-3">
+          <div class="col-12 col-xl-7">
+            <form class="panel" th:action="@{/usuarios/estudiantes}" method="post" enctype="multipart/form-data">
+              <div class="fw-bold text-primary text-uppercase small mb-3" style="letter-spacing:.06em;">
+                <i class="bi bi-person-badge me-1"></i> 1. Datos y Firma Digital del Estudiante
+              </div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-12 col-md-4">
+                  <label class="form-label fw-semibold small mb-1">DNI Estudiante (Usuario)</label>
+                  <input class="form-control rounded-3" name="dni" maxlength="8" pattern="[0-9]{8}" placeholder="8 dígitos" required>
+                </div>
+                <div class="col-12 col-md-4">
+                  <label class="form-label fw-semibold small mb-1">Nombres</label>
+                  <input class="form-control rounded-3" name="nombres" placeholder="Nombres" required>
+                </div>
+                <div class="col-12 col-md-4">
+                  <label class="form-label fw-semibold small mb-1">Apellidos</label>
+                  <input class="form-control rounded-3" name="apellidos" placeholder="Apellidos" required>
+                </div>
+                <div class="col-12 col-md-6">
+                  <label class="form-label fw-semibold small mb-1">Grado</label>
+                  <select class="form-select rounded-3" name="grado" required>
+                    <option value="1° Secundaria">1° Secundaria</option>
+                    <option value="2° Secundaria">2° Secundaria</option>
+                    <option value="3° Secundaria">3° Secundaria</option>
+                    <option value="4° Secundaria">4° Secundaria</option>
+                    <option value="5° Secundaria">5° Secundaria</option>
+                  </select>
+                </div>
+                <div class="col-12 col-md-6">
+                  <label class="form-label fw-semibold small mb-1">Sección</label>
+                  <input class="form-control rounded-3" name="seccion" placeholder="A, B, C..." required>
+                </div>
+              </div>
+
+              <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <label class="form-label fw-semibold small mb-0">Firma Digital del Estudiante</label>
+                  <button type="button" class="button small" id="btnLimpiarFirma"><i class="bi bi-eraser"></i> Limpiar</button>
+                </div>
+                <div class="border rounded-4 bg-white p-1">
+                  <canvas id="canvasFirmaEst" width="620" height="120" style="width:100%;height:120px;cursor:crosshair;touch-action:none;"></canvas>
+                </div>
+                <input type="hidden" name="firmaDigitalEstudiante" id="inputFirmaDigitalEst">
+              </div>
+
+              <div class="fw-bold text-primary text-uppercase small border-top pt-3 mb-3" style="letter-spacing:.06em;">
+                <i class="bi bi-file-earmark-check me-1"></i> 2. Autorización Firmada del Padre / Tutor
+              </div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-12 col-md-4">
+                  <label class="form-label fw-semibold small mb-1">DNI Padre / Tutor</label>
+                  <input class="form-control rounded-3" name="dniPadre" maxlength="8" pattern="[0-9]{8}" placeholder="8 dígitos" required>
+                </div>
+                <div class="col-12 col-md-5">
+                  <label class="form-label fw-semibold small mb-1">Nombre completo</label>
+                  <input class="form-control rounded-3" name="nombrePadre" placeholder="Padre o apoderado" required>
+                </div>
+                <div class="col-12 col-md-3">
+                  <label class="form-label fw-semibold small mb-1">Teléfono</label>
+                  <input class="form-control rounded-3" name="telefonoPadre" placeholder="999 999 999" required>
+                </div>
+                <div class="col-12">
+                  <label class="form-label fw-semibold small mb-1">Documento de autorización con firma del padre (PDF o imagen)</label>
+                  <input class="form-control rounded-3" type="file" name="archivoAutorizacionPadre" accept=".pdf,image/*" required>
+                </div>
+              </div>
+
+              <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="chkConsentimiento" required>
+                <label class="form-check-label small text-muted" for="chkConsentimiento">
+                  Confirmo la autenticidad de la autorización firmada del padre/tutor para el menor.
+                </label>
+              </div>
+
+              <div class="d-flex justify-content-end border-top pt-3">
+                <button type="submit" class="button primary"><i class="bi bi-check2-circle"></i> Registrar Representante</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="col-12 col-xl-5">
+            <div class="panel h-100">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="mb-0 fs-5 fw-bold">Padrón Activo</h2>
+                <span class="badge" th:text="${#lists.size(estudiantes)} + ' activo(s)'">0</span>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Estudiante</th>
+                      <th>Grado</th>
+                      <th>Acceso (DNI / Clave)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr th:each="e : ${estudiantes}">
+                      <td class="fw-semibold" th:text="${e.nombres + ' ' + e.apellidos}">Estudiante</td>
+                      <td class="small text-muted" th:text="${e.grado + ' ' + e.seccion}">Grado</td>
+                      <td>
+                        <div class="small">Usuario: <strong th:text="${e.dni}">DNI</strong></div>
+                        <code class="small text-primary" th:text="'Apafa2026#' + ${#strings.substring(e.dni, e.dni.length() - 3)} + 'X!'">Clave</code>
+                      </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(estudiantes)}">
+                      <td colspan="3" class="text-center text-muted py-4">Sin representantes registrados.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+  <footer th:replace="~{fragments :: footer}"></footer>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const canvas = document.getElementById('canvasFirmaEst');
+    const ctx = canvas.getContext('2d');
+    const inputFirma = document.getElementById('inputFirmaDigitalEst');
+    const btnLimpiar = document.getElementById('btnLimpiarFirma');
+    let dibujando = false;
+    let trazo = false;
+
+    ctx.strokeStyle = '#1e3a8a';
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+
+    function pos(e) {
+      const r = canvas.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: (cx - r.left) * (canvas.width / r.width), y: (cy - r.top) * (canvas.height / r.height) };
+    }
+
+    function start(e) { dibujando = true; trazo = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }
+    function move(e) { if (!dibujando) return; e.preventDefault(); const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }
+    function end() { if (dibujando) { dibujando = false; if (trazo) inputFirma.value = canvas.toDataURL('image/png'); } }
+
+    canvas.addEventListener('mousedown', start);
+    canvas.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', end);
+    canvas.addEventListener('touchstart', start, { passive: false });
+    canvas.addEventListener('touchmove', move, { passive: false });
+    canvas.addEventListener('touchend', end);
+
+    btnLimpiar.addEventListener('click', function () {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      inputFirma.value = '';
+      trazo = false;
+    });
+  });
+</script>
+</body>
+</html>
