@@ -1,4 +1,4 @@
-﻿package pe.edu.apafa.web;
+package pe.edu.apafa.web;
 
 import pe.edu.apafa.auditoria.model.*;
 import pe.edu.apafa.comun.model.*;
