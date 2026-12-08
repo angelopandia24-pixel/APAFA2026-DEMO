@@ -42,7 +42,7 @@ public class FileStorageService implements IFileStorageService {
     @Override
     public ArchivoCloud store(MultipartFile file) {
         if (file == null || file.isEmpty()) throw new IllegalArgumentException("Adjunte un archivo o corroborante digital.");
-        if (file.getSize() > MAX) throw new IllegalArgumentException("El archivo supera el límite permitido de 100 MB.");
+        if (file.getSize() > MAX) throw new IllegalArgumentException("El archivo supera el lÃ­mite permitido de 100 MB.");
 
         String orig = Objects.requireNonNullElse(file.getOriginalFilename(), "archivo.bin");
         String ext = orig.contains(".") ? orig.substring(orig.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT) : "";
@@ -56,7 +56,7 @@ public class FileStorageService implements IFileStorageService {
             if (!cloud.isBlank() && !key.isBlank() && !secret.isBlank()) {
                 url = uploadCloudinary(file);
             } else {
-                if (profile.contains("prod")) throw new IllegalStateException("Configure Cloudinary en producción.");
+                if (profile.contains("prod")) throw new IllegalStateException("Configure Cloudinary en producciÃ³n.");
                 Files.createDirectories(localDir);
                 String name = UUID.randomUUID() + "." + ext;
                 Files.write(localDir.resolve(name), file.getBytes(), StandardOpenOption.CREATE_NEW);
@@ -78,7 +78,7 @@ public class FileStorageService implements IFileStorageService {
     private String uploadCloudinary(MultipartFile file) throws IOException {
         String timestamp = Long.toString(Instant.now().getEpochSecond());
         String folder = "apafa/comprobantes";
-        String signature = sha1("folder=" + folder + "×tamp=" + timestamp + secret);
+        String signature = sha1("folder=" + folder + "&timestamp=" + timestamp + secret);
         String boundary = "----Apafa" + UUID.randomUUID();
         var bytes = new java.io.ByteArrayOutputStream();
         writePart(bytes, boundary, "file", null, file.getBytes(), file.getOriginalFilename(), file.getContentType());
@@ -97,9 +97,9 @@ public class FileStorageService implements IFileStorageService {
             Thread.currentThread().interrupt();
             throw new IOException("Carga interrumpida.", e);
         }
-        if (response.statusCode() < 200 || response.statusCode() >= 300) throw new IllegalStateException("Cloudinary rechazó la carga.");
+        if (response.statusCode() < 200 || response.statusCode() >= 300) throw new IllegalStateException("Cloudinary rechazÃ³ la carga.");
         var matcher = java.util.regex.Pattern.compile("\\\"secure_url\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"").matcher(response.body());
-        if (!matcher.find()) throw new IllegalStateException("Cloudinary no devolvió una URL segura.");
+        if (!matcher.find()) throw new IllegalStateException("Cloudinary no devolviÃ³ una URL segura.");
         return matcher.group(1);
     }
 
